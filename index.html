@@ -96,26 +96,26 @@ const nl=n=>String(Math.round(n*10)/10).replace('.',',');
 const iv8='1 km inlopen, 5 keer 800 m op 4:30 tot 4:40 met steeds 400 m rustig, 1 km uitlopen.';
 const iv10='1 km inlopen, 4 keer 1 km op 4:30 tot 4:40 met steeds 500 m rustig, 1 km uitlopen.';
 const tb=(a,b,c)=>`${a} km rustig, ${b} km op 4:50, ${c} km rustig.`;
-// start, eind, rustig, kwaliteit [km, soort, uitleg], lang, sportles standaard
+// start, eind, rustig, kwaliteit [km, soort, uitleg], lang
 const W=[
-['2026-12-31','2027-01-03',8,null,14,0],
-['2027-01-04','2027-01-10',8,[8,'Intervallen',iv8],16,1],
-['2027-01-11','2027-01-17',8,[10,'Tempoblok',tb('2,5',5,'2,5')],18,1],
-['2027-01-18','2027-01-24',8,[14,'Tempoblok',tb(4,6,4)],20,1],
-['2027-01-25','2027-01-28',8,[14,'Rustige 14','Je vaste rondje, helemaal rustig op 5:30 tot 6:00.'],0,1],
-['2027-01-29','2027-02-09',0,null,0,0],
-['2027-02-10','2027-02-14',8,null,14,0],
-['2027-02-15','2027-02-21',8,[8,'Intervallen',iv10],20,1],
-['2027-02-22','2027-02-28',8,[14,'Tempoblok',tb(4,6,4)],24,1],
-['2027-03-01','2027-03-07',8,[14,'Tempoblok',tb(3,8,3)],28,1],
-['2027-03-08','2027-03-14',8,[14,'Tempoblok',tb(3,8,3)],30,1],
-['2027-03-15','2027-03-21',8,[14,'Tempoblok',tb(2,10,2)],32,1],
-['2027-03-22','2027-03-28',8,[14,'Tempoblok',tb(3,8,3)],22,1],
-['2027-03-29','2027-04-04',8,[8,'Intervallen',iv8],14,1],
-['2027-04-05','2027-04-11',7,[5,'Kort marathontempo',tb(2,2,1)],0,0]
-].map(([a,b,e,q,l,s],i)=>{
+['2026-12-31','2027-01-03',8,null,14],
+['2027-01-04','2027-01-10',8,[8,'Intervallen',iv8],16],
+['2027-01-11','2027-01-17',8,[10,'Tempoblok',tb('2,5',5,'2,5')],18],
+['2027-01-18','2027-01-24',8,[14,'Tempoblok',tb(4,6,4)],20],
+['2027-01-25','2027-01-28',8,[14,'Rustige 14','Je vaste rondje, helemaal rustig op 5:30 tot 6:00.'],0],
+['2027-01-29','2027-02-09',0,null,0],
+['2027-02-10','2027-02-14',8,null,14],
+['2027-02-15','2027-02-21',8,[8,'Intervallen',iv10],20],
+['2027-02-22','2027-02-28',8,[14,'Tempoblok',tb(4,6,4)],24],
+['2027-03-01','2027-03-07',8,[14,'Tempoblok',tb(3,8,3)],28],
+['2027-03-08','2027-03-14',8,[14,'Tempoblok',tb(3,8,3)],30],
+['2027-03-15','2027-03-21',8,[14,'Tempoblok',tb(2,10,2)],32],
+['2027-03-22','2027-03-28',8,[14,'Tempoblok',tb(3,8,3)],22],
+['2027-03-29','2027-04-04',8,[8,'Intervallen',iv8],14],
+['2027-04-05','2027-04-11',7,[5,'Kort marathontempo',tb(2,2,1)],0]
+].map(([a,b,e,q,l],i)=>{
  const it=[];
- if(i!=5)it.push({id:'sport',name:'Sportles',txt:'Begin van de week, na je lange loop.',opt:1,on:!!s});
+ if(i!=5)it.push({id:'sport',name:'Sportles',txt:'Alleen als hij nog niet via een andere app in je agenda staat.',opt:1,on:false});
  if(e)it.push({id:'easy',name:'Rustige loop',km:e,pace:5.75,txt:'Op 5:30 tot 6:00, je moet kunnen blijven praten.'});
  if(q)it.push({id:'qual',name:q[1],km:q[0],pace:q[1]=='Rustige 14'?5.75:5.3,txt:q[2]});
  if(i!=5)it.push({id:'bonus',name:'Bonusloop',km:8,pace:5.75,txt:'Altijd rustig, alleen als je je fris voelt.',opt:1,on:false});
