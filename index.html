@@ -100,7 +100,7 @@ const tb=(a,b,c)=>`${a} km rustig, ${b} km op 4:50, ${c} km rustig.`;
 // PAC-marathontrainingen: vaste dag, 9:00 bij PAC. alt: de andere afstand die PAC die dag aanbiedt
 const PLEK='PAC Rotterdam, Langepad 16, 3062 CJ Rotterdam';
 const INFO={id:'info',name:'PAC-informatiebijeenkomst',short:'PAC',txt:'Over de voorbereiding op de marathon, met een testsessie met hardloopschoenen. Bij PAC, Langepad 16.',opt:1,on:true,fix:{d:'2027-01-10',t:'10:00'}};
-// start, eind, rustig, kwaliteit [km, soort, uitleg], lang, PAC [datum, andere afstand]
+// start, eind, rustig, kwaliteit [km, soort, uitleg], lang, PAC [datum, andere afstand, versie: ophogen als de afstand wijzigt]
 const W=[
 ['2026-12-31','2027-01-03',8,null,14],
 ['2027-01-04','2027-01-10',8,[8,'Intervallen',iv8],16],
@@ -109,11 +109,11 @@ const W=[
 ['2027-01-25','2027-01-28',8,[14,'Rustige 14','Je vaste rondje, helemaal rustig op 5:30 tot 6:00.'],0],
 ['2027-01-29','2027-02-10',0,null,0],
 ['2027-02-11','2027-02-14',8,null,14],
-['2027-02-15','2027-02-21',8,[8,'Intervallen',iv10],20],
-['2027-02-22','2027-02-28',8,[14,'Tempoblok',tb(4,6,4)],25,['2027-02-28',30]],
-['2027-03-01','2027-03-07',8,[14,'Tempoblok',tb(3,8,3)],28],
-['2027-03-08','2027-03-14',8,[14,'Tempoblok',tb(3,8,3)],30],
-['2027-03-15','2027-03-21',8,[14,'Tempoblok',tb(2,10,2)],30,['2027-03-21',35]],
+['2027-02-15','2027-02-21',8,[8,'Intervallen',iv10],22],
+['2027-02-22','2027-02-28',8,[10,'Tempoblok',tb('2,5',5,'2,5')],30,['2027-02-28',25,2]],
+['2027-03-01','2027-03-07',8,[14,'Tempoblok',tb(3,8,3)],24],
+['2027-03-08','2027-03-14',8,[14,'Tempoblok',tb(3,8,3)],28],
+['2027-03-15','2027-03-21',8,[10,'Tempoblok',tb('2,5',5,'2,5')],35,['2027-03-21',30,2]],
 ['2027-03-22','2027-03-28',8,[14,'Tempoblok',tb(3,8,3)],22],
 ['2027-03-29','2027-04-04',8,[8,'Intervallen',iv8],14],
 ['2027-04-05','2027-04-11',7,[5,'Kort marathontempo',tb(2,2,1)],0]
@@ -124,7 +124,7 @@ const W=[
  if(e)it.push({id:'easy',name:'Rustige loop',km:e,pace:5.75,txt:'Op 5:30 tot 6:00, je moet kunnen blijven praten.'});
  if(q)it.push({id:'qual',name:q[1],km:q[0],pace:q[1]=='Rustige 14'?5.75:5.3,txt:q[2]});
  if(i!=5)it.push({id:'bonus',name:'Bonusloop',km:8,pace:5.75,txt:'Altijd rustig, alleen als je je fris voelt.',opt:1,on:false});
- if(p)it.push({id:'long',name:'PAC-training',km:l,pace:5.75,pac:1,alt:p[1],fix:{d:p[0],t:'09:00'},txt:`Je lange loop, samen bij PAC. Start stipt om 9:00, Langepad 16. Kies de groep van 5:45, of 5:30 of 6:00.${p[1]?` PAC biedt ${l} en ${p[1]} km aan, in je schema staat ${l}.`:''} Oefen met eten en drinken onderweg.`});
+ if(p)it.push({id:'long',name:'PAC-training',km:l,pace:5.75,pac:p[2]||1,alt:p[1],fix:{d:p[0],t:'09:00'},txt:`Je lange loop, samen bij PAC. Start stipt om 9:00, Langepad 16. Kies de groep van 5:45, of 5:30 of 6:00.${p[1]?` PAC biedt ${Math.min(l,p[1])} en ${Math.max(l,p[1])} km aan, in je schema staat ${l}.`:''} Oefen met eten en drinken onderweg.`});
  else if(l)it.push({id:'long',name:'Lange duurloop',km:l,pace:5.75,txt:'Rustig op 5:30 tot 6:00. Oefen met eten en drinken onderweg.'});
  if(i==14)it.push({id:'race',name:'Marathon van Rotterdam',km:42.2,pace:4.85,race:1,txt:'Begin op 4:50. Check de starttijd van je eigen startvak en pas hem hier aan.'});
  const ds=[];for(let x=a;x<=b;x=plus(x,1))ds.push(x);
@@ -135,13 +135,13 @@ let S={},cur=Math.max(0,W.findIndex(w=>today<=w.b)),ready=false,back=null,store=
 if(today>RACE)cur=14;
 const key=w=>'w'+w.n;
 // een lange loop die een PAC-training werd: dag, tijd en km van voor die wijziging tellen niet meer, vinkje en agenda wel
-const get=(w,x)=>{let o=S[key(w)]?.[x.id]||{};if(x.pac&&!o.pac)o={done:o.done,sent:o.sent};return{
+const get=(w,x)=>{let o=S[key(w)]?.[x.id]||{};if(x.pac&&!o.pac)o={done:o.done,sent:o.sent};else if(x.pac&&o.pac!=x.pac)o={...o,km:0};return{
  on:x.opt?(typeof o.on=='boolean'?o.on:x.on):true,
  d:w.ds.includes(o.d)?o.d:x.race?RACE:x.fix?.d||'',
  t:/^\d\d:\d\d$/.test(o.t)?o.t:x.race?'09:30':x.fix?.t||'',
  km:x.km?(x.race?42.2:(Number(o.km)>0&&Number(o.km)<=60?Number(o.km):x.km)):0,
  done:o.done===true,sent:String(o.sent||'')}};
-const put=(w,x,v)=>{const k=key(w),o=S[k]?.[x.id],g=x.pac&&!o?.pac?get(w,x):0;S[k]={...S[k],[x.id]:{...o,...(g?{d:g.d,t:g.t,km:g.km,pac:1}:{}),...v}}};
+const put=(w,x,v)=>{const k=key(w),o=S[k]?.[x.id],g=x.pac&&o?.pac!=x.pac?get(w,x):0;S[k]={...S[k],[x.id]:{...o,...(g?{d:g.d,t:g.t,km:g.km,pac:x.pac}:{}),...v}}};
 const total=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on?g.km:0)},0);
 const ran=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on&&g.done?g.km:0)},0);
 const mins=(x,g)=>x.km?Math.round(g.km*x.pace/5)*5:60;
