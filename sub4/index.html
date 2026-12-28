@@ -109,7 +109,7 @@ const vs='Rustig op 6:15 tot 6:45, met aan het eind 4 keer 20 seconden vlot.';
 // PAC-marathontrainingen: vaste dag, 9:00 bij PAC. alt: de andere afstand die PAC die dag aanbiedt
 const PLEK='PAC Rotterdam, Langepad 16, 3062 CJ Rotterdam';
 const INFO={id:'info',name:'PAC-informatiebijeenkomst',short:'PAC',txt:'Over de voorbereiding op de marathon, met een testsessie met hardloopschoenen. Bij PAC, Langepad 16.',opt:1,on:true,fix:{d:'2027-01-10',t:'10:00'}};
-// maandag, run 1 [km, soort, uitleg], run 2 km, run 3 km, extra uitleg run 3, rustweek, PAC [datum, andere afstand]
+// maandag, run 1 [km, soort, uitleg], run 2 km, run 3 km, extra uitleg run 3, rustweek, PAC [datum, andere afstand, versie: ophogen als de afstand wijzigt]
 const W=[
 ['2026-12-28',[6,'Rustig met versnellingen',vs],6,13],
 ['2027-01-04',[7,'Interval',iv(6,'400 m',200)],6,15],
@@ -119,11 +119,11 @@ const W=[
 ['2027-02-01',[8,'Marathontempo',mt(5)],5,25,'',0,['2027-02-07']],
 ['2027-02-08',[9,'Interval',iv(4,'1 km',400)],8,18],
 ['2027-02-15',[7,'Rustig met versnellingen',vs],6,16,'',1],
-['2027-02-22',[10,'Tempo',te(3)],8,25,'',0,['2027-02-28',30]],
-['2027-03-01',[10,'Marathontempo',mt(7)],8,28],
+['2027-02-22',[8,'Tempo',te(2)],6,30,'',0,['2027-02-28',25,2]],
+['2027-03-01',[10,'Marathontempo',mt(7)],8,20],
 ['2027-03-08',[7,'Interval',iv(5,'400 m',200)],5,21.1,'test'],
-['2027-03-15',[8,'Rustig','Benen sparen, op 6:15 tot 6:45.'],7,30,'',0,['2027-03-21',35]],
-['2027-03-22',[8,'Interval',iv(4,'800 m',400)],7,20,'Loop de laatste 8 km op marathontempo (5:35 tot 5:40).'],
+['2027-03-15',[6,'Rustig','Benen sparen, op 6:15 tot 6:45.'],5,35,'',0,['2027-03-21',30,2]],
+['2027-03-22',[8,'Interval',iv(4,'800 m',400)],7,18,'Loop de laatste 4 km op marathontempo (5:35 tot 5:40).'],
 ['2027-03-29',[8,'Marathontempo',mt(5)],6,14],
 ['2027-04-05',[6,'Marathontempo',mt(3)],4,0]
 ].map(([a,q,e,l,t,rust,p],i)=>{
@@ -131,7 +131,7 @@ const W=[
  if(l)it.push({id:'sport',name:'Sportles',txt:'Oefeningen voor heupen, billen en core.'+(i==12||i==13?' Deze week geen zware beenoefeningen.':''),opt:1,on:true});
  it.push({id:'easy',name:'Run 2: rustig',km:e,pace:6.5,txt:'Op 6:15 tot 6:45, je moet kunnen blijven kletsen.'});
  if(i==1)it.push(INFO);
- if(p)it.push({id:'long',name:'Run 3: PAC-training',km:l,pace:6.5,pac:1,alt:p[1],fix:{d:p[0],t:'09:00'},txt:`Je lange loop, samen bij PAC. Start stipt om 9:00, Langepad 16. Kies de groep van 6:30, of 6:15 als je dan nog kunt kletsen.${p[1]?` PAC biedt ${l} en ${p[1]} km aan, in je schema staat ${l}.`:''} Oefen met eten en drinken onderweg.`});
+ if(p)it.push({id:'long',name:'Run 3: PAC-training',km:l,pace:6.5,pac:p[2]||1,alt:p[1],fix:{d:p[0],t:'09:00'},txt:`Je lange loop, samen bij PAC. Start stipt om 9:00, Langepad 16. Kies de groep van 6:30, of 6:15 als je dan nog kunt kletsen.${p[1]?` PAC biedt ${p[1]} en ${l} km aan, in je schema staat ${l}. Voel je je niet fris of heb je een pijntje, kies dan ${p[1]} km.`:''} Oefen met eten en drinken onderweg.`});
  else if(l)it.push({id:'long',name:t=='test'?'Run 3: testloop':'Run 3: lang',km:l,pace:t=='test'?5.6:6.5,txt:t=='test'?'Halve marathon als test. Start 1 tot 2 km rustig en loop hem daarna zo goed als je kunt. Rond 1:54 of sneller is een goed teken voor onder de 4 uur. Neem eten en drinken mee.':'Rustig op 6:15 tot 6:45. '+(t?t+' ':'')+(l>=18?'Oefen met eten en drinken onderweg.':'')});
  if(i==14)it.push({id:'race',name:'Marathon van Rotterdam',km:42.2,pace:5.63,race:1,txt:'LETSGOOOOO! Eerste 3 km op 5:40 tot 5:45, daarna 5:35 op je horloge. Zaterdag is rust. Check de starttijd van je startvak en pas hem hier aan.'});
  const ds=[0,1,2,3,4,5,6].map(n=>plus(a,n));
@@ -142,13 +142,13 @@ let S={},cur=Math.max(0,W.findIndex(w=>today<=w.b)),ready=false,back=null;
 if(today>RACE)cur=14;
 const key=w=>'w'+w.n;
 // een lange loop die een PAC-training werd: dag, tijd en km van voor die wijziging tellen niet meer, vinkje en agenda wel
-const get=(w,x)=>{let o=S[key(w)]?.[x.id]||{};if(x.pac&&!o.pac)o={done:o.done,sent:o.sent};return{
+const get=(w,x)=>{let o=S[key(w)]?.[x.id]||{};if(x.pac&&!o.pac)o={done:o.done,sent:o.sent};else if(x.pac&&o.pac!=x.pac)o={...o,km:0};return{
  on:x.opt?(typeof o.on=='boolean'?o.on:x.on):true,
  d:w.ds.includes(o.d)?o.d:x.race?RACE:x.fix?.d||'',
  t:/^\d\d:\d\d$/.test(o.t)?o.t:x.race?'09:30':x.fix?.t||'',
  km:x.km?(x.race?42.2:(Number(o.km)>0&&Number(o.km)<=60?Number(o.km):x.km)):0,
  done:o.done===true,sent:String(o.sent||'')}};
-const put=(w,x,v)=>{const k=key(w),o=S[k]?.[x.id],g=x.pac&&!o?.pac?get(w,x):0;S[k]={...S[k],[x.id]:{...o,...(g?{d:g.d,t:g.t,km:g.km,pac:1}:{}),...v}}};
+const put=(w,x,v)=>{const k=key(w),o=S[k]?.[x.id],g=x.pac&&o?.pac!=x.pac?get(w,x):0;S[k]={...S[k],[x.id]:{...o,...(g?{d:g.d,t:g.t,km:g.km,pac:x.pac}:{}),...v}}};
 const total=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on?g.km:0)},0);
 const ran=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on&&g.done?g.km:0)},0);
 const mins=(x,g)=>x.km?Math.round(g.km*x.pace/5)*5:60;
@@ -206,7 +206,7 @@ function build(){
  $('cards').innerHTML=on.map(x=>`<section class="card${x.id=='sport'?' sp':''}" data-x="${x.id}"><div class="hd"><h3>${x.name}</h3><div class="num" data-km></div></div><p>${x.txt}</p>
  ${x.race||x.id=='info'?'':`<div class="chips" role="group" aria-label="Dag voor ${x.name}">${w.ds.map(d=>`<button ${off} data-d="${d}">${DN[D(d).getDay()]}<small>${D(d).getDate()}</small></button>`).join('')}</div>`}
  <div class="set"><div><label for="t-${x.id}">Tijd</label><input ${off} type="time" id="t-${x.id}"></div>
- ${x.km&&!x.race?`<div><label for="k-${x.id}">Kilometers</label><input ${off} type="number" inputmode="decimal" min="1" max="60" step="0.1" id="k-${x.id}"></div><div class="quick" role="group" aria-label="Afstand uit het schema"><button ${off} data-k="${x.km}">Schema: ${nl(x.km)}</button>${x.alt?`<button ${off} data-k="${x.alt}">${x.alt}</button>`:''}</div>`:''}</div>
+ ${x.km&&!x.race?`<div><label for="k-${x.id}">Kilometers</label><input ${off} type="number" inputmode="decimal" min="1" max="60" step="0.1" id="k-${x.id}"></div><div class="quick" role="group" aria-label="Afstand uit het schema"><button ${off} data-k="${x.km}">Schema: ${nl(x.km)}</button>${x.alt?`<button ${off} data-k="${x.alt}">${x.alt} km</button>`:''}</div>`:''}</div>
  <div class="act"><a class="cal" rel="noopener"></a><button ${off} class="done"></button>${x.opt?`<button ${off} data-off>Weghalen</button>`:''}</div>
  <p class="tip"></p><p class="st"></p></section>`).join('')+
  (no.length?`<div class="add">${no.map(x=>`<button ${off} data-on="${x.id}">${x.name} toevoegen</button>`).join('')}</div>`:'');
