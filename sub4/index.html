@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marathonplanner onder de 4 uur</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marathon">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#a5442b">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#1d1512);--ink:light-dark(#3d2a22,#f6e9e1);--soft:light-dark(#79594b,#cdb0a2);--line:light-dark(#e3cdbf,#4d3a32);--field:light-dark(#f8e9df,#2c201b);--main:#a5442b;--sage:light-dark(#dfe6d3,#46523a);--sageink:light-dark(#3c4a2f,#edf3e4);--sun:#ffd9c2;--bad:light-dark(#b3261e,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+p{margin:0}
+.in{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+button,input,.cal{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer;border:1px solid var(--line);background:none;padding:0 14px}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #3d2a22}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--main);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 14px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px}
+h1{font-size:34px}.top p{font-size:15px}
+.days{text-align:right;flex:none}.days .num{font-size:46px;color:var(--sun)}
+#chart{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;height:178px;margin-top:18px}
+#chart button{border:0;padding:0;border-radius:4px;display:flex;flex-direction:column;justify-content:end;align-items:center;font:700 13px/1.2 Nunito,system-ui,sans-serif;color:#fff}
+#chart i{display:block;width:100%;background:#fff;opacity:.55;border-radius:3px 3px 0 0;min-height:3px;margin:2px 0 4px}
+#chart [aria-current] i{background:var(--sun);opacity:1}#chart [aria-current]{color:var(--sun)}
+.cap{font-size:14px;margin-top:4px}
+</style>
+<header><div class="in">
+<div class="top"><div><h1>Marathonplanner Rotterdam</h1><p>Zondag 11 april 2027, doel onder de 4 uur</p></div>
+<div class="days"><div class="num" id="left"></div><p id="leftl"></p></div></div>
+<div id="chart" role="group" aria-label="Kilometers per week, kies een week"></div>
+<p class="cap">Kilometers per week. Tik op een week om hem in te plannen.</p>
+</div></header>
+<style>
+.wk{display:flex;align-items:center;gap:10px;padding-top:20px}
+.wk h2{font-size:30px}.wk div{flex:1}.wk p,.note{color:var(--soft);font-size:15px}
+.wk button{width:44px;padding:0;font-size:22px;flex:none}
+#strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:16px 0}
+#strip div{background:var(--field);border-radius:6px;padding:6px 2px;text-align:center;font-size:13px;min-height:74px;line-height:1.3}
+#strip .out{opacity:.4}#strip b{display:block;font-weight:600}
+#strip span{display:block;margin-top:3px;background:var(--main);color:#fff;border-radius:4px;font-weight:600}
+#strip .s{background:var(--sage);color:var(--sageink)}#strip .ok{background:var(--ink);color:var(--bg)}#strip .race{background:var(--sun);color:#3d2a22}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#save{min-height:24px;font-size:14px;color:var(--soft)}#save.bad{color:var(--bad);font-weight:600}
+</style>
+<main class="in">
+<p id="home" hidden><b>Zet de app eerst op je beginscherm.</b> Tik in Safari op de deelknop en kies "Zet op beginscherm". Open hem daarna altijd vanaf daar, want wat je hier in Safari invult, gaat niet mee.</p>
+<div class="wk"><button id="prev" aria-label="Vorige week">‹</button><div><h2 id="wt"></h2><p id="wd"></p></div><button id="next" aria-label="Volgende week">›</button></div>
+<div id="strip" aria-hidden="true"></div>
+<div class="bar"><button id="fill"></button><button id="undo" hidden>Ongedaan maken</button></div>
+<p id="save" role="status"></p>
+<style>
+.card{border-top:3px solid var(--ink);padding:14px 0 22px}
+.hd{display:flex;gap:12px;justify-content:space-between;align-items:start}
+.hd h3{font-size:25px}.hd .num{font-size:34px;flex:none;white-space:nowrap}
+.card>p{margin-top:4px;color:var(--soft)}
+.chips{display:flex;gap:5px;margin-top:12px}
+.chips button{flex:1;padding:0;line-height:1.15;font-weight:600;font-size:15px}
+.chips small{display:block;font-weight:400;font-size:13px}
+.chips [aria-pressed=true],.quick [aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.set{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:12px;align-items:end}
+.set label{font-size:14px;color:var(--soft);display:block}
+.set input{-webkit-appearance:none;appearance:none;border:1px solid var(--line);background:var(--field);padding:0 10px;color:var(--ink)}
+.set [type=time]{width:118px}.set [type=number]{width:76px}
+.quick{display:flex;gap:6px}.quick button{padding:0 13px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cal{display:inline-flex;align-items:center;padding:0 16px;font-weight:600;text-decoration:none;background:var(--field);color:var(--soft)}
+.cal[href]{background:var(--main);color:#fff}
+.done[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tip{margin-top:10px;font-size:15px;font-weight:600;color:var(--ink)!important}.tip:empty{display:none}
+.card.sp{border-color:light-dark(#8b9c74,#8b9c74)}
+#home{background:var(--sage);color:var(--sageink);border-radius:10px;padding:12px 14px;margin-top:16px}
+.which{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft);margin-bottom:20px}.which [aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.st{font-size:14px}.st:empty{display:none}
+.add{display:flex;flex-wrap:wrap;gap:8px;border-top:3px solid var(--ink);padding:16px 0 8px}
+.rest{border-top:3px solid var(--ink);padding:18px 0 30px;font-size:18px}
+footer{background:var(--field);padding:22px 0 calc(34px + env(safe-area-inset-bottom));margin-top:20px}
+footer h2{font-size:24px;margin-bottom:8px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0 0 14px}dt{font-weight:600}dd{margin:0}
+</style>
+<div id="cards"></div>
+<div class="which" role="group" aria-label="Welke agenda gebruik je">Mijn agenda: <button data-c="apple">Apple Agenda</button><button data-c="google">Google Calendar</button></div>
+</main>
+<footer><div class="in"><h2>Tempo per kilometer</h2>
+<dl><dt>Rustig en lang</dt><dd>6:15 tot 6:45, langzamer mag altijd</dd><dt>Marathontempo</dt><dd>5:35 tot 5:40</dd><dt>Tempo</dt><dd>5:15 tot 5:25</dd><dt>Interval</dt><dd>5:00 tot 5:10</dd></dl>
+<p class="note">Loop je rustig, let dan op of je nog kunt kletsen en niet op de hartslagzones van je horloge. Training gemist? Sla hem over en haal hem niet in. De lange loop is de belangrijkste van de week. Voel je een pijntje, neem dan een paar dagen rust. Blijft het, ga dan naar een fysiotherapeut.</p>
+<h2 style="margin-top:24px">Racedag</h2>
+<p class="note">Eerste 3 km op 5:40 tot 5:45, daarna 5:35 op je horloge. Check ook de kilometerborden, want een horloge meet vaak iets te veel. Eet vanaf het begin elke 30 tot 40 minuten iets. Houd je tempo vast tussen 30 en 35 km en tel af per kilometer. Heb je nog over, versnel dan in de laatste 5 km.</p>
+<dl style="margin-top:14px"><dt>5 km</dt><dd>0:28:10</dd><dt>10 km</dt><dd>0:56:20</dd><dt>Halve marathon</dt><dd>1:58:51</dd><dt>30 km</dt><dd>2:49:00</dd><dt>35 km</dt><dd>3:17:10</dd><dt>40 km</dt><dd>3:45:20</dd><dt>Finish</dt><dd>3:57:42, gemiddeld 5:38 per km</dd></dl></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),DN=['zo','ma','di','wo','do','vr','za'],MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>D(s).getDate()+' '+MN[D(s).getMonth()];
+const nl=n=>String(Math.round(n*10)/10).replace('.',',');
+const iv=(n,m,d)=>`2 km rustig inlopen, ${n} keer ${m} op 5:00 tot 5:10 met steeds ${d} m dribbelen, de rest rustig uitlopen.`;
+const te=n=>`2 km rustig inlopen, 2 keer ${n} km op 5:15 tot 5:25 met 500 m dribbelen ertussen, de rest rustig uitlopen.`;
+const mt=n=>`2 km rustig inlopen, ${n} km op marathontempo (5:35 tot 5:40), de rest rustig uitlopen.`;
+const vs='Rustig op 6:15 tot 6:45, met aan het eind 4 keer 20 seconden vlot.';
+// maandag, run 1 [km, soort, uitleg], run 2 km, run 3 km, extra uitleg run 3, rustweek
+const W=[
+['2026-12-28',[6,'Rustig met versnellingen',vs],6,13],
+['2027-01-04',[7,'Interval',iv(6,'400 m',200)],6,15],
+['2027-01-11',[8,'Tempo',te(2)],7,16],
+['2027-01-18',[6,'Rustig','Lekker ontspannen op 6:15 tot 6:45.'],6,12,'',1],
+['2027-01-25',[9,'Interval',iv(5,'800 m',400)],7,18],
+['2027-02-01',[9,'Marathontempo',mt(6)],7,20],
+['2027-02-08',[9,'Interval',iv(4,'1 km',400)],8,22,'Loop de laatste 4 km op marathontempo (5:35 tot 5:40).'],
+['2027-02-15',[7,'Rustig met versnellingen',vs],6,16,'',1],
+['2027-02-22',[10,'Tempo',te(3)],8,25],
+['2027-03-01',[10,'Marathontempo',mt(7)],8,28],
+['2027-03-08',[7,'Interval',iv(5,'400 m',200)],5,21.1,'test'],
+['2027-03-15',[8,'Rustig','Benen sparen, op 6:15 tot 6:45.'],7,30,'Loop km 21 tot en met 26 op marathontempo (5:35 tot 5:40).'],
+['2027-03-22',[8,'Interval',iv(4,'800 m',400)],7,20,'Loop de laatste 8 km op marathontempo (5:35 tot 5:40).'],
+['2027-03-29',[8,'Marathontempo',mt(5)],6,14],
+['2027-04-05',[6,'Marathontempo',mt(3)],4,0]
+].map(([a,q,e,l,t,rust],i)=>{
+ const it=[{id:'qual',name:'Run 1: '+q[1].toLowerCase(),km:q[0],pace:q[1].startsWith('Rustig')?6.5:6,txt:q[2]}];
+ if(l)it.push({id:'sport',name:'Sportles',txt:'Oefeningen voor heupen, billen en core.'+(i==12||i==13?' Deze week geen zware beenoefeningen.':''),opt:1,on:true});
+ it.push({id:'easy',name:'Run 2: rustig',km:e,pace:6.5,txt:'Op 6:15 tot 6:45, je moet kunnen blijven kletsen.'});
+ if(l)it.push({id:'long',name:t=='test'?'Run 3: testloop':'Run 3: lang',km:l,pace:t=='test'?5.6:6.5,txt:t=='test'?'Halve marathon als test. Start 1 tot 2 km rustig en loop hem daarna zo goed als je kunt. Rond 1:54 of sneller is een goed teken voor onder de 4 uur. Neem eten en drinken mee.':'Rustig op 6:15 tot 6:45. '+(t?t+' ':'')+(l>=18?'Oefen met eten en drinken onderweg.':'')});
+ if(i==14)it.push({id:'race',name:'Marathon van Rotterdam',km:42.2,pace:5.63,race:1,txt:'LETSGOOOOO! Eerste 3 km op 5:40 tot 5:45, daarna 5:35 op je horloge. Zaterdag is rust. Check de starttijd van je startvak en pas hem hier aan.'});
+ const ds=[0,1,2,3,4,5,6].map(n=>plus(a,n));
+ return{n:i+1,a,b:ds[6],it,ds,rust};
+});
+const RACE='2027-04-11',today=iso(new Date());
+let S={},cur=Math.max(0,W.findIndex(w=>today<=w.b)),ready=false,back=null;
+if(today>RACE)cur=14;
+const key=w=>'w'+w.n;
+const get=(w,x)=>{const o=S[key(w)]?.[x.id]||{};return{
+ on:x.opt?(typeof o.on=='boolean'?o.on:x.on):true,
+ d:w.ds.includes(o.d)?o.d:x.race?RACE:'',
+ t:/^\d\d:\d\d$/.test(o.t)?o.t:x.race?'09:30':'',
+ km:x.km?(x.race?42.2:(Number(o.km)>0&&Number(o.km)<=60?Number(o.km):x.km)):0,
+ done:o.done===true,sent:String(o.sent||'')}};
+const put=(w,x,v)=>{const k=key(w);S[k]={...S[k],[x.id]:{...S[k]?.[x.id],...v}}};
+const total=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on?g.km:0)},0);
+const ran=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on&&g.done?g.km:0)},0);
+const mins=(x,g)=>x.km?Math.round(g.km*x.pace/5)*5:60;
+const sig=g=>[g.d,g.t,g.km].join('|');
+const label=(x,g)=>x.race?x.name:x.km?`${x.name} ${nl(g.km)} km`:x.name;
+const calUrl=(x,g)=>{
+ const s=D(g.d),[h,m]=g.t.split(':').map(Number);s.setHours(h,m,0,0);const e=new Date(s.getTime());e.setMinutes(e.getMinutes()+mins(x,g));
+ const f=d=>iso(d).replace(/-/g,'')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
+ return'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:label(x,g),dates:f(s)+'/'+f(e),ctz:'Europe/Amsterdam',details:x.km&&g.km!=x.km?'Aangepaste afstand. Schema: '+x.txt:x.txt});
+};
+const pad=n=>String(n).padStart(2,'0');
+const icsText=(w,x,g)=>{
+ const s=D(g.d),[h,m]=g.t.split(':').map(Number);s.setHours(h,m,0,0);const e=new Date(s.getTime());e.setMinutes(e.getMinutes()+mins(x,g));
+ const f=d=>iso(d).replace(/-/g,'')+'T'+pad(d.getHours())+pad(d.getMinutes())+'00',esc=t=>t.replace(/([\\,;])/g,'\\$1');
+ const now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ // regels van een .ics zijn hooguit 75 bytes, daarna een vervolgregel met een spatie
+ const fold=l=>l.match(/.{1,60}/gu).join('\r\n ');
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//marathonplanner//NL','BEGIN:VEVENT',`UID:sub4-w${w.n}-${x.id}-${now}@marathonplanner`,'DTSTAMP:'+now,'DTSTART:'+f(s),'DTEND:'+f(e),'SUMMARY:'+esc(label(x,g)),'DESCRIPTION:'+esc(x.txt),'END:VEVENT','END:VCALENDAR',''].map(l=>l&&fold(l)).join('\r\n');
+};
+let ics='';
+const icsUrl=(w,x,g)=>{if(ics)URL.revokeObjectURL(ics);return ics=URL.createObjectURL(new Blob([icsText(w,x,g)],{type:'text/calendar;charset=utf-8'}))};
+const say=(t,bad)=>{$('save').textContent=t;$('save').className=bad?'bad':''};
+
+// opslag: alleen in de browser van deze telefoon, met een eigen sleutel naast de andere planner op deze site
+const LS='marathonplanner-sub4-2027',LC=LS+'-agenda';
+let cal='apple';
+function save(){
+ try{localStorage.setItem(LS,JSON.stringify(S));say('Opgeslagen op deze telefoon.')}
+ catch(e){say('Niet opgeslagen. Zet privémodus uit of maak ruimte vrij, en probeer het opnieuw.',1)}
+}
+function boot(){
+ try{S=JSON.parse(localStorage.getItem(LS))||{};cal=localStorage.getItem(LC)=='google'?'google':'apple';say('Je planning wordt op deze telefoon bewaard.')}
+ catch(e){S={};say('Deze browser kan je planning niet bewaren.',1)}
+ ready=true;
+ const ios=/iPhone|iPad/.test(navigator.userAgent);
+ $('home').hidden=!ios||navigator.standalone===true;
+ build();
+}
+// de spelregels uit het schema
+function tip(w,x,g){
+ const o=id=>{const y=w.it.find(y=>y.id==id),v=y&&get(w,y);return v&&v.on&&v.d?D(v.d):0},gap=(a,b)=>Math.round((b-a)/864e5);
+ const l=o('long');if(!l||!g.d)return'';
+ if((x.id=='long'||x.id=='qual')&&o('qual')&&Math.abs(gap(o('qual'),l))<2)return'Houd minstens één dag tussen Run 1 en je lange loop.';
+ if((x.id=='long'||x.id=='sport')&&o('sport')&&gap(o('sport'),l)==1)return'Doe je sportles liever niet op de dag voor je lange loop.';
+ return'';
+}
+
+const act=(w,fn)=>{back={k:key(w),w,v:JSON.stringify(S[key(w)]||{})};fn();save()};
+function build(){
+ const w=W[cur],off=ready?'':'disabled';
+ const on=w.it.filter(x=>get(w,x).on),no=w.it.filter(x=>!get(w,x).on);
+ $('cards').innerHTML=on.map(x=>`<section class="card${x.id=='sport'?' sp':''}" data-x="${x.id}"><div class="hd"><h3>${x.name}</h3><div class="num" data-km></div></div><p>${x.txt}</p>
+ ${x.race?'':`<div class="chips" role="group" aria-label="Dag voor ${x.name}">${w.ds.map(d=>`<button ${off} data-d="${d}">${DN[D(d).getDay()]}<small>${D(d).getDate()}</small></button>`).join('')}</div>`}
+ <div class="set"><div><label for="t-${x.id}">Tijd</label><input ${off} type="time" id="t-${x.id}"></div>
+ ${x.km&&!x.race?`<div><label for="k-${x.id}">Kilometers</label><input ${off} type="number" inputmode="decimal" min="1" max="60" step="0.1" id="k-${x.id}"></div><div class="quick" role="group" aria-label="Afstand uit het schema"><button ${off} data-k="${x.km}">Schema: ${nl(x.km)}</button></div>`:''}</div>
+ <div class="act"><a class="cal" rel="noopener"></a><button ${off} class="done"></button>${x.opt?`<button ${off} data-off>Weghalen</button>`:''}</div>
+ <p class="tip"></p><p class="st"></p></section>`).join('')+
+ (no.length?`<div class="add">${no.map(x=>`<button ${off} data-on="${x.id}">${x.name} toevoegen</button>`).join('')}</div>`:'');
+ refresh();
+}
+function refresh(){
+ const w=W[cur],mx=Math.max(...W.map(total));
+ $('chart').childElementCount||($('chart').innerHTML=W.map((v,i)=>`<button data-w="${i}"><span></span><i></i><small>${v.n}</small></button>`).join(''));
+ [...$('chart').children].forEach((b,i)=>{const t=total(W[i]);b.children[0].textContent=Math.round(t);b.children[1].style.height=t/mx*130+'px';
+  b.setAttribute('aria-label',`Week ${i+1}, ${nl(t)} kilometer`);i==cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+ const n=Math.round((D(RACE)-D(today))/864e5);$('left').textContent=Math.max(0,n);$('leftl').textContent=n==1?'dag te gaan':'dagen te gaan';
+ $('wt').textContent='Week '+w.n;$('wd').textContent=`${nice(w.a)} tot en met ${nice(w.b)}, ${w.rust?'rustweek, ':''}${ran(w)?nl(ran(w))+' van '+nl(total(w))+' km gelopen':nl(total(w))+' km'}`;
+ $('prev').disabled=cur==0;$('next').disabled=cur==14;
+ const p=W[cur-1];$('fill').disabled=!ready;
+ $('fill').textContent=prevDays()?'Zelfde dagen als vorige keer':'Vul een voorstel in';
+ document.querySelectorAll('.which [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==cal));
+ $('undo').hidden=!back||back.k!=key(w);
+ const mon=plus(w.a,-((D(w.a).getDay()+6)%7));
+ $('strip').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=plus(mon,i);return`<div class="${w.ds.includes(d)?'':'out'}"><b>${DN[D(d).getDay()]} ${D(d).getDate()}</b>${w.it.map(x=>[x,get(w,x)]).filter(([x,g])=>g.on&&g.d==d).map(([x,g])=>`<span class="${g.done?'ok':x.race?'race':x.km?'':'s'}">${x.km?nl(g.km):'sport'}${g.done?' ✓':''}</span>`).join('')}</div>`}).join('');
+ for(const c of document.querySelectorAll('.card')){
+  const x=w.it.find(x=>x.id==c.dataset.x),g=get(w,x),q=s=>c.querySelector(s);
+  q('[data-km]').textContent=x.km?nl(g.km)+' km':'';
+  c.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==g.d));
+  c.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k==g.km));
+  const t=$('t-'+x.id),k=$('k-'+x.id);
+  if(document.activeElement!=t)t.value=g.t;
+  if(k&&document.activeElement!=k)k.value=g.km;
+  const a=q('.cal'),ok=g.d&&g.t&&ready,same=g.sent==sig(g);
+  if(ok){if(cal=='google'){a.href=calUrl(x,g);a.target='_blank'}else{a.href='#';a.removeAttribute('target')}a.textContent=g.sent?'Nog een keer naar agenda':cal=='google'?'Zet in Google Calendar':'Zet in Apple Agenda'}
+  else{a.removeAttribute('href');a.textContent=g.d?'Kies nog een tijd':g.t?'Kies nog een dag':'Kies dag en tijd'}
+  const b=q('.done');b.setAttribute('aria-pressed',g.done);b.textContent=g.done?'Gedaan ✓':'Afvinken';
+  q('.tip').textContent=tip(w,x,g);
+  q('.st').textContent=!g.sent?'':same?'Naar je agenda gestuurd.':'Gewijzigd sinds je hem naar je agenda stuurde. Stuur hem opnieuw en verwijder de oude afspraak.';
+ }
+}
+function prevDays(){
+ for(let i=cur-1;i>=0;i--){const w=W[i],r={};for(const x of w.it){const g=get(w,x);if(g.on&&g.d&&g.t)r[x.id]={wd:D(g.d).getDay(),t:g.t}}
+  if(Object.keys(r).length)return r}
+ return null;
+}
+$('fill').onclick=()=>{
+ const w=W[cur],std={qual:{wd:2,t:'19:00'},sport:{wd:3,t:'19:00'},easy:{wd:4,t:'19:00'},long:{wd:0,t:'10:00'}},p={...std,...prevDays()};
+ act(w,()=>{const used=new Set(w.it.map(x=>get(w,x)).filter(g=>g.on&&g.d).map(g=>g.d));
+  for(const x of w.it.filter(x=>!x.race).reverse()){const g=get(w,x);if(!g.on||g.d&&g.t)continue;
+  const want=w.ds.find(d=>D(d).getDay()==p[x.id].wd);
+  const d=g.d||(want&&!used.has(want)?want:w.ds.find(d=>!used.has(d)))||w.ds[0];used.add(d);
+  put(w,x,{d,t:g.t||p[x.id].t})}});refresh();
+};
+$('undo').onclick=()=>{const b=back;S[b.k]=JSON.parse(b.v);back=null;save();build()};
+const go=i=>{cur=Math.min(14,Math.max(0,i));back=null;build()};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('chart').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(+b.dataset.w)};
+$('cards').onclick=e=>{
+ const w=W[cur],b=e.target.closest('button,a');if(!b||!ready)return;
+ if(b.dataset.on){const x=w.it.find(x=>x.id==b.dataset.on);act(w,()=>put(w,x,{on:true}));build();return}
+ const c=b.closest('.card');if(!c)return;const x=w.it.find(x=>x.id==c.dataset.x),g=get(w,x);
+ if(b.matches('a')){if(b.hasAttribute('href')){if(cal=='apple'){e.preventDefault();location.href=icsUrl(w,x,g)}put(w,x,{sent:sig(g)});save();setTimeout(refresh,300)}return}
+ if('off' in b.dataset){act(w,()=>put(w,x,{on:false}));build();return}
+ act(w,()=>put(w,x,b.dataset.d?{d:g.d==b.dataset.d?'':b.dataset.d}:b.dataset.k?{km:+b.dataset.k}:{done:!g.done}));refresh();
+};
+$('cards').addEventListener('change',e=>{
+ const w=W[cur],m=/^([tk])-(\w+)$/.exec(e.target.id);if(!m)return;const x=w.it.find(x=>x.id==m[2]);
+ if(m[1]=='t')act(w,()=>put(w,x,{t:e.target.value}));
+ else{const k=+e.target.value;if(k>=1&&k<=60)act(w,()=>put(w,x,{km:k}));else e.target.value=get(w,x).km}
+ refresh();
+});
+for(const b of document.querySelectorAll('.which [data-c]'))b.onclick=()=>{cal=b.dataset.c;try{localStorage.setItem(LC,cal)}catch(e){}refresh()};
+boot();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.();
+</script></body></html>
