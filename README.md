@@ -1,1 +1,6 @@
 # marathonplanner
+
+Trainingsplanner voor de marathon van Rotterdam op 11 april 2027.
+De app staat op https://jorisketting366.github.io/marathonplanner/
+
+Je planning wordt alleen in de browser van je eigen telefoon bewaard, niet in deze repository.
