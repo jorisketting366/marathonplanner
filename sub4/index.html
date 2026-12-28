@@ -106,28 +106,33 @@ const iv=(n,m,d)=>`2 km rustig inlopen, ${n} keer ${m} op 5:00 tot 5:10 met stee
 const te=n=>`2 km rustig inlopen, 2 keer ${n} km op 5:15 tot 5:25 met 500 m dribbelen ertussen, de rest rustig uitlopen.`;
 const mt=n=>`2 km rustig inlopen, ${n} km op marathontempo (5:35 tot 5:40), de rest rustig uitlopen.`;
 const vs='Rustig op 6:15 tot 6:45, met aan het eind 4 keer 20 seconden vlot.';
-// maandag, run 1 [km, soort, uitleg], run 2 km, run 3 km, extra uitleg run 3, rustweek
+// PAC-marathontrainingen: vaste dag, 9:00 bij PAC. alt: de andere afstand die PAC die dag aanbiedt
+const PLEK='PAC Rotterdam, Langepad 16, 3062 CJ Rotterdam';
+const INFO={id:'info',name:'PAC-informatiebijeenkomst',short:'PAC',txt:'Over de voorbereiding op de marathon, met een testsessie met hardloopschoenen. Bij PAC, Langepad 16.',opt:1,on:true,fix:{d:'2027-01-10',t:'10:00'}};
+// maandag, run 1 [km, soort, uitleg], run 2 km, run 3 km, extra uitleg run 3, rustweek, PAC [datum, andere afstand]
 const W=[
 ['2026-12-28',[6,'Rustig met versnellingen',vs],6,13],
 ['2027-01-04',[7,'Interval',iv(6,'400 m',200)],6,15],
-['2027-01-11',[8,'Tempo',te(2)],7,16],
+['2027-01-11',[8,'Tempo',te(2)],5,20,'',0,['2027-01-17']],
 ['2027-01-18',[6,'Rustig','Lekker ontspannen op 6:15 tot 6:45.'],6,12,'',1],
 ['2027-01-25',[9,'Interval',iv(5,'800 m',400)],7,18],
-['2027-02-01',[9,'Marathontempo',mt(6)],7,20],
-['2027-02-08',[9,'Interval',iv(4,'1 km',400)],8,22,'Loop de laatste 4 km op marathontempo (5:35 tot 5:40).'],
+['2027-02-01',[8,'Marathontempo',mt(5)],5,25,'',0,['2027-02-07']],
+['2027-02-08',[9,'Interval',iv(4,'1 km',400)],8,18],
 ['2027-02-15',[7,'Rustig met versnellingen',vs],6,16,'',1],
-['2027-02-22',[10,'Tempo',te(3)],8,25],
+['2027-02-22',[10,'Tempo',te(3)],8,25,'',0,['2027-02-28',30]],
 ['2027-03-01',[10,'Marathontempo',mt(7)],8,28],
 ['2027-03-08',[7,'Interval',iv(5,'400 m',200)],5,21.1,'test'],
-['2027-03-15',[8,'Rustig','Benen sparen, op 6:15 tot 6:45.'],7,30,'Loop km 21 tot en met 26 op marathontempo (5:35 tot 5:40).'],
+['2027-03-15',[8,'Rustig','Benen sparen, op 6:15 tot 6:45.'],7,30,'',0,['2027-03-21',35]],
 ['2027-03-22',[8,'Interval',iv(4,'800 m',400)],7,20,'Loop de laatste 8 km op marathontempo (5:35 tot 5:40).'],
 ['2027-03-29',[8,'Marathontempo',mt(5)],6,14],
 ['2027-04-05',[6,'Marathontempo',mt(3)],4,0]
-].map(([a,q,e,l,t,rust],i)=>{
+].map(([a,q,e,l,t,rust,p],i)=>{
  const it=[{id:'qual',name:'Run 1: '+q[1].toLowerCase(),km:q[0],pace:q[1].startsWith('Rustig')?6.5:6,txt:q[2]}];
  if(l)it.push({id:'sport',name:'Sportles',txt:'Oefeningen voor heupen, billen en core.'+(i==12||i==13?' Deze week geen zware beenoefeningen.':''),opt:1,on:true});
  it.push({id:'easy',name:'Run 2: rustig',km:e,pace:6.5,txt:'Op 6:15 tot 6:45, je moet kunnen blijven kletsen.'});
- if(l)it.push({id:'long',name:t=='test'?'Run 3: testloop':'Run 3: lang',km:l,pace:t=='test'?5.6:6.5,txt:t=='test'?'Halve marathon als test. Start 1 tot 2 km rustig en loop hem daarna zo goed als je kunt. Rond 1:54 of sneller is een goed teken voor onder de 4 uur. Neem eten en drinken mee.':'Rustig op 6:15 tot 6:45. '+(t?t+' ':'')+(l>=18?'Oefen met eten en drinken onderweg.':'')});
+ if(i==1)it.push(INFO);
+ if(p)it.push({id:'long',name:'Run 3: PAC-training',km:l,pace:6.5,pac:1,alt:p[1],fix:{d:p[0],t:'09:00'},txt:`Je lange loop, samen bij PAC. Start stipt om 9:00, Langepad 16. Kies de groep van 6:30, of 6:15 als je dan nog kunt kletsen.${p[1]?` PAC biedt ${l} en ${p[1]} km aan, in je schema staat ${l}.`:''} Oefen met eten en drinken onderweg.`});
+ else if(l)it.push({id:'long',name:t=='test'?'Run 3: testloop':'Run 3: lang',km:l,pace:t=='test'?5.6:6.5,txt:t=='test'?'Halve marathon als test. Start 1 tot 2 km rustig en loop hem daarna zo goed als je kunt. Rond 1:54 of sneller is een goed teken voor onder de 4 uur. Neem eten en drinken mee.':'Rustig op 6:15 tot 6:45. '+(t?t+' ':'')+(l>=18?'Oefen met eten en drinken onderweg.':'')});
  if(i==14)it.push({id:'race',name:'Marathon van Rotterdam',km:42.2,pace:5.63,race:1,txt:'LETSGOOOOO! Eerste 3 km op 5:40 tot 5:45, daarna 5:35 op je horloge. Zaterdag is rust. Check de starttijd van je startvak en pas hem hier aan.'});
  const ds=[0,1,2,3,4,5,6].map(n=>plus(a,n));
  return{n:i+1,a,b:ds[6],it,ds,rust};
@@ -136,22 +141,24 @@ const RACE='2027-04-11',today=iso(new Date());
 let S={},cur=Math.max(0,W.findIndex(w=>today<=w.b)),ready=false,back=null;
 if(today>RACE)cur=14;
 const key=w=>'w'+w.n;
-const get=(w,x)=>{const o=S[key(w)]?.[x.id]||{};return{
+// een lange loop die een PAC-training werd: dag, tijd en km van voor die wijziging tellen niet meer, vinkje en agenda wel
+const get=(w,x)=>{let o=S[key(w)]?.[x.id]||{};if(x.pac&&!o.pac)o={done:o.done,sent:o.sent};return{
  on:x.opt?(typeof o.on=='boolean'?o.on:x.on):true,
- d:w.ds.includes(o.d)?o.d:x.race?RACE:'',
- t:/^\d\d:\d\d$/.test(o.t)?o.t:x.race?'09:30':'',
+ d:w.ds.includes(o.d)?o.d:x.race?RACE:x.fix?.d||'',
+ t:/^\d\d:\d\d$/.test(o.t)?o.t:x.race?'09:30':x.fix?.t||'',
  km:x.km?(x.race?42.2:(Number(o.km)>0&&Number(o.km)<=60?Number(o.km):x.km)):0,
  done:o.done===true,sent:String(o.sent||'')}};
-const put=(w,x,v)=>{const k=key(w);S[k]={...S[k],[x.id]:{...S[k]?.[x.id],...v}}};
+const put=(w,x,v)=>{const k=key(w),o=S[k]?.[x.id],g=x.pac&&!o?.pac?get(w,x):0;S[k]={...S[k],[x.id]:{...o,...(g?{d:g.d,t:g.t,km:g.km,pac:1}:{}),...v}}};
 const total=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on?g.km:0)},0);
 const ran=w=>w.it.reduce((s,x)=>{const g=get(w,x);return s+(g.on&&g.done?g.km:0)},0);
 const mins=(x,g)=>x.km?Math.round(g.km*x.pace/5)*5:60;
 const sig=g=>[g.d,g.t,g.km].join('|');
 const label=(x,g)=>x.race?x.name:x.km?`${x.name} ${nl(g.km)} km`:x.name;
+const atPac=(x,g)=>x.fix&&g.d==x.fix.d;
 const calUrl=(x,g)=>{
  const s=D(g.d),[h,m]=g.t.split(':').map(Number);s.setHours(h,m,0,0);const e=new Date(s.getTime());e.setMinutes(e.getMinutes()+mins(x,g));
  const f=d=>iso(d).replace(/-/g,'')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
- return'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:label(x,g),dates:f(s)+'/'+f(e),ctz:'Europe/Amsterdam',details:x.km&&g.km!=x.km?'Aangepaste afstand. Schema: '+x.txt:x.txt});
+ return'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:label(x,g),dates:f(s)+'/'+f(e),ctz:'Europe/Amsterdam',...(atPac(x,g)?{location:PLEK}:{}),details:x.km&&g.km!=x.km?'Aangepaste afstand. Schema: '+x.txt:x.txt});
 };
 const pad=n=>String(n).padStart(2,'0');
 const icsText=(w,x,g)=>{
@@ -160,7 +167,7 @@ const icsText=(w,x,g)=>{
  const now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
  // regels van een .ics zijn hooguit 75 bytes, daarna een vervolgregel met een spatie
  const fold=l=>l.match(/.{1,60}/gu).join('\r\n ');
- return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//marathonplanner//NL','BEGIN:VEVENT',`UID:sub4-w${w.n}-${x.id}-${now}@marathonplanner`,'DTSTAMP:'+now,'DTSTART:'+f(s),'DTEND:'+f(e),'SUMMARY:'+esc(label(x,g)),'DESCRIPTION:'+esc(x.txt),'END:VEVENT','END:VCALENDAR',''].map(l=>l&&fold(l)).join('\r\n');
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//marathonplanner//NL','BEGIN:VEVENT',`UID:sub4-w${w.n}-${x.id}-${now}@marathonplanner`,'DTSTAMP:'+now,'DTSTART:'+f(s),'DTEND:'+f(e),'SUMMARY:'+esc(label(x,g)),'DESCRIPTION:'+esc(x.txt),atPac(x,g)?'LOCATION:'+esc(PLEK):null,'END:VEVENT','END:VCALENDAR',''].filter(l=>l!==null).map(l=>l&&fold(l)).join('\r\n');
 };
 let ics='';
 const icsUrl=(w,x,g)=>{if(ics)URL.revokeObjectURL(ics);return ics=URL.createObjectURL(new Blob([icsText(w,x,g)],{type:'text/calendar;charset=utf-8'}))};
@@ -183,6 +190,8 @@ function boot(){
 }
 // de spelregels uit het schema
 function tip(w,x,g){
+ if(x.pac&&g.d!=x.fix.d)return`De PAC-training is op zondag ${nice(x.fix.d)} om 9:00.`;
+ if(x.km&&!x.race&&g.d==INFO.fix.d&&get(w,INFO).on)return'Deze dag is om 10:00 de bijeenkomst bij PAC. Loop liever op zaterdag, of erna.';
  const o=id=>{const y=w.it.find(y=>y.id==id),v=y&&get(w,y);return v&&v.on&&v.d?D(v.d):0},gap=(a,b)=>Math.round((b-a)/864e5);
  const l=o('long');if(!l||!g.d)return'';
  if((x.id=='long'||x.id=='qual')&&o('qual')&&Math.abs(gap(o('qual'),l))<2)return'Houd minstens één dag tussen Run 1 en je lange loop.';
@@ -195,9 +204,9 @@ function build(){
  const w=W[cur],off=ready?'':'disabled';
  const on=w.it.filter(x=>get(w,x).on),no=w.it.filter(x=>!get(w,x).on);
  $('cards').innerHTML=on.map(x=>`<section class="card${x.id=='sport'?' sp':''}" data-x="${x.id}"><div class="hd"><h3>${x.name}</h3><div class="num" data-km></div></div><p>${x.txt}</p>
- ${x.race?'':`<div class="chips" role="group" aria-label="Dag voor ${x.name}">${w.ds.map(d=>`<button ${off} data-d="${d}">${DN[D(d).getDay()]}<small>${D(d).getDate()}</small></button>`).join('')}</div>`}
+ ${x.race||x.id=='info'?'':`<div class="chips" role="group" aria-label="Dag voor ${x.name}">${w.ds.map(d=>`<button ${off} data-d="${d}">${DN[D(d).getDay()]}<small>${D(d).getDate()}</small></button>`).join('')}</div>`}
  <div class="set"><div><label for="t-${x.id}">Tijd</label><input ${off} type="time" id="t-${x.id}"></div>
- ${x.km&&!x.race?`<div><label for="k-${x.id}">Kilometers</label><input ${off} type="number" inputmode="decimal" min="1" max="60" step="0.1" id="k-${x.id}"></div><div class="quick" role="group" aria-label="Afstand uit het schema"><button ${off} data-k="${x.km}">Schema: ${nl(x.km)}</button></div>`:''}</div>
+ ${x.km&&!x.race?`<div><label for="k-${x.id}">Kilometers</label><input ${off} type="number" inputmode="decimal" min="1" max="60" step="0.1" id="k-${x.id}"></div><div class="quick" role="group" aria-label="Afstand uit het schema"><button ${off} data-k="${x.km}">Schema: ${nl(x.km)}</button>${x.alt?`<button ${off} data-k="${x.alt}">${x.alt}</button>`:''}</div>`:''}</div>
  <div class="act"><a class="cal" rel="noopener"></a><button ${off} class="done"></button>${x.opt?`<button ${off} data-off>Weghalen</button>`:''}</div>
  <p class="tip"></p><p class="st"></p></section>`).join('')+
  (no.length?`<div class="add">${no.map(x=>`<button ${off} data-on="${x.id}">${x.name} toevoegen</button>`).join('')}</div>`:'');
@@ -216,7 +225,7 @@ function refresh(){
  document.querySelectorAll('.which [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==cal));
  $('undo').hidden=!back||back.k!=key(w);
  const mon=plus(w.a,-((D(w.a).getDay()+6)%7));
- $('strip').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=plus(mon,i);return`<div class="${w.ds.includes(d)?'':'out'}"><b>${DN[D(d).getDay()]} ${D(d).getDate()}</b>${w.it.map(x=>[x,get(w,x)]).filter(([x,g])=>g.on&&g.d==d).map(([x,g])=>`<span class="${g.done?'ok':x.race?'race':x.km?'':'s'}">${x.km?nl(g.km):'sport'}${g.done?' ✓':''}</span>`).join('')}</div>`}).join('');
+ $('strip').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=plus(mon,i);return`<div class="${w.ds.includes(d)?'':'out'}"><b>${DN[D(d).getDay()]} ${D(d).getDate()}</b>${w.it.map(x=>[x,get(w,x)]).filter(([x,g])=>g.on&&g.d==d).map(([x,g])=>`<span class="${g.done?'ok':x.race?'race':x.km?'':'s'}">${x.km?nl(g.km):x.short||'sport'}${g.done?' ✓':''}</span>`).join('')}</div>`}).join('');
  for(const c of document.querySelectorAll('.card')){
   const x=w.it.find(x=>x.id==c.dataset.x),g=get(w,x),q=s=>c.querySelector(s);
   q('[data-km]').textContent=x.km?nl(g.km)+' km':'';
@@ -234,16 +243,16 @@ function refresh(){
  }
 }
 function prevDays(){
- for(let i=cur-1;i>=0;i--){const w=W[i],r={};for(const x of w.it){const g=get(w,x);if(g.on&&g.d&&g.t)r[x.id]={wd:D(g.d).getDay(),t:g.t}}
-  if(Object.keys(r).length)return r}
- return null;
+ const r={};
+ for(let i=cur-1;i>=0;i--){const w=W[i];for(const x of w.it){const g=get(w,x);if(g.on&&g.d&&g.t&&!x.fix&&!x.race)r[x.id]??={wd:D(g.d).getDay(),t:g.t}}}
+ return Object.keys(r).length?r:null;
 }
 $('fill').onclick=()=>{
  const w=W[cur],std={qual:{wd:2,t:'19:00'},sport:{wd:3,t:'19:00'},easy:{wd:4,t:'19:00'},long:{wd:0,t:'10:00'}},p={...std,...prevDays()};
  act(w,()=>{const used=new Set(w.it.map(x=>get(w,x)).filter(g=>g.on&&g.d).map(g=>g.d));
   for(const x of w.it.filter(x=>!x.race).reverse()){const g=get(w,x);if(!g.on||g.d&&g.t)continue;
   const want=w.ds.find(d=>D(d).getDay()==p[x.id].wd);
-  const d=g.d||(want&&!used.has(want)?want:w.ds.find(d=>!used.has(d)))||w.ds[0];used.add(d);
+  const d=g.d||(want&&!used.has(want)?want:(x.id=='long'&&w.ds.find(d=>!used.has(d)&&D(d).getDay()%6==0))||w.ds.find(d=>!used.has(d)))||w.ds[0];used.add(d);
   put(w,x,{d,t:g.t||p[x.id].t})}});refresh();
 };
 $('undo').onclick=()=>{const b=back;S[b.k]=JSON.parse(b.v);back=null;save();build()};
